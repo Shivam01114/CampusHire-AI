@@ -40,10 +40,19 @@ export function normalizeApiError(error) {
   return normalizedError;
 }
 
+function resolveApiBaseUrl() {
+  const defaultUrl = import.meta.env.PROD
+    ? 'https://campus-hire-ai-epa3.vercel.app/api'
+    : 'http://localhost:5000/api';
+
+  const raw = (import.meta.env.VITE_API_URL || defaultUrl).trim().replace(/\/$/, '');
+  return raw.endsWith('/api') ? raw : `${raw}/api`;
+}
+
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
+  baseURL: resolveApiBaseUrl(),
   withCredentials: true,
-  timeout: 10000,
+  timeout: 15000,
 });
 
 api.interceptors.request.use(

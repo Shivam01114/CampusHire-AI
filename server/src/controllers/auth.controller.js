@@ -10,27 +10,38 @@ const OAUTH_STATE_COOKIE_NAME = 'oauth_state';
 const TOKEN_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 const OAUTH_STATE_MAX_AGE_MS = 10 * 60 * 1000;
 
+function isCrossSiteProduction() {
+  return process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
+}
+
 function getCookieOptions(maxAge = TOKEN_MAX_AGE_MS) {
+  const isProd = isCrossSiteProduction();
   return {
     httpOnly: true,
-    sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    sameSite: isProd ? 'none' : 'lax',
+    secure: isProd,
     path: '/',
     maxAge,
   };
 }
 
 function getClientUrl() {
-  return (process.env.CLIENT_URL || 'http://localhost:5173').replace(/\/$/, '');
+  const fallback = isCrossSiteProduction()
+    ? 'https://campus-hire-ai-five.vercel.app'
+    : 'http://localhost:5173';
+  return (process.env.CLIENT_URL || fallback).split(',')[0].trim().replace(/\/$/, '');
 }
 
 function getGoogleOAuthClient() {
   const clientId = process.env.GOOGLE_CLIENT_ID;
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET;
+  const defaultRedirect = isCrossSiteProduction()
+    ? 'https://campus-hire-ai-epa3.vercel.app/api/auth/google/callback'
+    : `http://localhost:${process.env.PORT || 5000}/api/auth/google/callback`;
   const redirectUri =
     process.env.GOOGLE_REDIRECT_URI ||
     process.env.GOOGLE_CALLBACK_URL ||
-    `http://localhost:${process.env.PORT || 5000}/api/auth/google/callback`;
+    defaultRedirect;
 
   if (!clientId || !clientSecret) {
     return null;
