@@ -2,15 +2,25 @@ import mongoose from 'mongoose';
 
 const turnSchema = new mongoose.Schema(
   {
-    role: {
-      type: String,
-      enum: ['interviewer', 'candidate'],
-      required: true,
-    },
-    content: {
+    question: {
       type: String,
       required: true,
       trim: true,
+    },
+    answer: {
+      type: String,
+      trim: true,
+      default: '',
+    },
+    score: {
+      type: Number,
+      min: 0,
+      max: 10,
+    },
+    feedback: {
+      type: String,
+      trim: true,
+      default: '',
     },
     createdAt: {
       type: Date,
@@ -38,8 +48,13 @@ const interviewSessionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['active', 'completed'],
-      default: 'active',
+      enum: ['in_progress', 'completed'],
+      default: 'in_progress',
+    },
+    overallScore: {
+      type: Number,
+      min: 0,
+      max: 100,
     },
     turns: {
       type: [turnSchema],
@@ -48,6 +63,8 @@ const interviewSessionSchema = new mongoose.Schema(
   },
   { timestamps: true }
 );
+
+interviewSessionSchema.index({ userId: 1, createdAt: -1 });
 
 const InterviewSession = mongoose.model('InterviewSession', interviewSessionSchema);
 

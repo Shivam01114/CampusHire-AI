@@ -9,21 +9,32 @@ const jobRoleSchema = new mongoose.Schema(
     },
     company: {
       type: String,
+      required: true,
       trim: true,
-      default: '',
     },
     description: {
       type: String,
+      required: true,
       trim: true,
-      default: '',
     },
-    skills: {
+    requiredSkills: {
       type: [String],
       default: [],
+    },
+    isActive: {
+      type: Boolean,
+      default: true,
+    },
+    createdBy: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'User',
     },
   },
   { timestamps: true }
 );
+
+jobRoleSchema.index({ isActive: 1, createdAt: -1 });
+jobRoleSchema.index({ title: 'text', company: 'text', requiredSkills: 'text' });
 
 const JobRole = mongoose.model('JobRole', jobRoleSchema);
 

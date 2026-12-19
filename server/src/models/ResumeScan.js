@@ -22,6 +22,24 @@ const resumeScanSchema = new mongoose.Schema(
       enum: ['pending', 'complete', 'failed'],
       default: 'pending',
     },
+    heuristicScore: {
+      type: Number,
+      min: 0,
+      max: 100,
+    },
+    matchedSkills: {
+      type: [String],
+      default: [],
+    },
+    missingSkills: {
+      type: [String],
+      default: [],
+    },
+    feedback: {
+      type: String,
+      trim: true,
+      default: '',
+    },
   },
   { timestamps: true }
 );
